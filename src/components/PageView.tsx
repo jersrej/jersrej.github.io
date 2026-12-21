@@ -9,6 +9,7 @@ import { ProjectsSection } from './sections/ProjectsSection';
 interface PageViewProps {
   index: number;
   go: (index: number) => void;
+  onOpenColophon: () => void;
 }
 
 const stepElement = (index: number) => document.getElementById(steps[index].hash);
@@ -18,7 +19,7 @@ const stepElement = (index: number) => document.getElementById(steps[index].hash
  * Each deck step is an anchor here (its hash is the element id), so slide
  * links work in both views and switching views keeps the visitor's place.
  */
-export const PageView = ({ index, go }: PageViewProps) => {
+export const PageView = ({ index, go, onOpenColophon }: PageViewProps) => {
   // Arriving from the deck or from a deep link: start at that step
   const initialIndex = useRef(index);
   useLayoutEffect(() => {
@@ -107,7 +108,7 @@ export const PageView = ({ index, go }: PageViewProps) => {
         aria-label="Contact"
         className={`grid min-h-[70svh] items-center ${anchor}`}
       >
-        <ContactSection />
+        <ContactSection onOpenColophon={onOpenColophon} />
       </section>
     </main>
   );

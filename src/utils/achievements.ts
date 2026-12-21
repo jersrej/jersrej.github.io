@@ -1,4 +1,9 @@
-import { achievements, type Achievement, type AchievementId } from '../data/achievements';
+import {
+  achievements,
+  coreAchievements,
+  type Achievement,
+  type AchievementId
+} from '../data/achievements';
 import { trackEvent } from './analytics';
 
 /**
@@ -23,6 +28,9 @@ const listeners = new Set<() => void>();
 const toastListeners = new Set<(achievement: Achievement) => void>();
 
 export const getUnlocked = () => unlocked;
+
+/** Every achievement that counts toward 100% is unlocked */
+export const isComplete = (list = unlocked) => coreAchievements.every((a) => list.includes(a.id));
 
 export const subscribe = (listener: () => void) => {
   listeners.add(listener);

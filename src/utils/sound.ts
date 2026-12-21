@@ -44,24 +44,89 @@ const blip = (ctx: AudioContext) => {
   oscillator.stop(now + 0.075);
 };
 
+/** One square-wave note, filtered like the blip, for the short jingles below */
+const note = (ctx: AudioContext, frequency: number, at: number, length: number) => {
+  const start = ctx.currentTime + at;
+  const oscillator = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  oscillator.type = 'square';
+  oscillator.frequency.setValueAtTime(frequency, start);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(3200, start);
+
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(0.03, start + 0.004);
+  gain.gain.setValueAtTime(0.03, start + length * 0.6);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+
+  oscillator.connect(filter).connect(gain).connect(ctx.destination);
+  oscillator.start(start);
+  oscillator.stop(start + length + 0.01);
+};
+
+type Notes = [frequency: number, at: number, length: number][];
+
+// Achievement: a rising C major arpeggio that lands on a held high C
+const JINGLE: Notes = [
+  [1047, 0, 0.08],
+  [1319, 0.08, 0.08],
+  [1568, 0.16, 0.08],
+  [2093, 0.24, 0.3]
+];
+
+// Switching to the Retro look: a quick console power-on, low to high
+const POWER_ON: Notes = [
+  [262, 0, 0.06],
+  [523, 0.06, 0.06],
+  [1047, 0.12, 0.06],
+  [2093, 0.18, 0.18]
+];
+
+/** Whether the visitor has the sound on (the toggle in the header) */
+export const soundOn = () => {
+  try {
+    return localStorage.getItem('sound') === 'on';
+  } catch {
+    return false;
+  }
+};
+
+/** Same gate as playTick: only plays if audio is running or resumes at once */
+const play = (sound: (ctx: AudioContext) => void) => {
+  try {
+    const ctx = getContext();
+    if (ctx.state === 'running') return sound(ctx);
+
+    const requested = performance.now();
+    void ctx.resume().then(() => {
+      if (performance.now() - requested < 150) sound(ctx);
+    });
+  } catch {
+    // Audio is unavailable; everything works without it
+  }
+};
+
+const sequence = (notes: Notes) => (ctx: AudioContext) =>
+  notes.forEach(([frequency, at, length]) => note(ctx, frequency, at, length));
+
+/** Plays when an achievement unlocks, if the sound is on */
+export const playJingle = () => {
+  if (soundOn()) play(sequence(JINGLE));
+};
+
+/** Plays when the Retro look is switched on, if the sound is on */
+export const playPowerOn = () => {
+  if (soundOn()) play(sequence(POWER_ON));
+};
+
 /**
  * Plays the navigation sound. While the browser is still holding audio back,
  * the tick plays only if resuming succeeds straight away, so blocked ticks
  * never pile up and burst out later.
  */
-export const playTick = () => {
-  try {
-    const ctx = getContext();
-    if (ctx.state === 'running') return blip(ctx);
-
-    const requested = performance.now();
-    void ctx.resume().then(() => {
-      if (performance.now() - requested < 150) blip(ctx);
-    });
-  } catch {
-    // Audio is unavailable; navigation works without it
-  }
-};
+export const playTick = () => play(blip);
 
 /** Call from a user gesture (click, tap, key press) so later ticks can play */
 export const unlockAudio = () => {

@@ -3,7 +3,11 @@ import { links } from '../../data/links';
 import { GitHubIcon, LinkedInIcon } from '../BrandIcons';
 import { CopyButton } from '../CopyButton';
 
-export const ContactSection = () => {
+interface ContactSectionProps {
+  onOpenColophon: () => void;
+}
+
+export const ContactSection = ({ onOpenColophon }: ContactSectionProps) => {
   return (
     <div className="slide">
       <h2 className="eyebrow">Get in touch</h2>
@@ -53,6 +57,9 @@ export const ContactSection = () => {
         <a href="#intro" className="text-link">
           Back to start
         </a>
+        <button type="button" onClick={onOpenColophon} className="text-link print:hidden">
+          How I built this
+        </button>
         {/* The idle scene never starts on touch screens (see useIdle) */}
         <span className="ml-auto pointer-coarse:hidden print:hidden">
           Psst: sit still for a minute

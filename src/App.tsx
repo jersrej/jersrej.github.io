@@ -18,16 +18,22 @@ import { useIdle } from './hooks/useIdle';
 import { useKonamiCode } from './hooks/useKonamiCode';
 import { useLook } from './hooks/useLook';
 import { usePrintView } from './hooks/usePrintView';
+import { useSeasonalTouches } from './hooks/useSeasonalTouches';
 import { useSound } from './hooks/useSound';
 import { useTheme } from './hooks/useTheme';
 import { useViewMode } from './hooks/useViewMode';
 import { unlock } from './utils/achievements';
+import { season, seasonLabels } from './utils/season';
+import { SeasonalTip } from './components/SeasonalTip';
 import { trackEvent, trackView } from './utils/analytics';
 import { greetingName } from './utils/greeting';
 
 const BugHunter = lazy(() => import('./components/BugHunter'));
 const IdleScene = lazy(() => import('./components/IdleScene'));
 const IdleGallery = lazy(() => import('./components/IdleGallery'));
+const SeasonalLayer = lazy(() => import('./components/SeasonalLayer'));
+const Console = lazy(() => import('./components/Console'));
+const Colophon = lazy(() => import('./components/Colophon'));
 
 // How long without any input before the idle scene plays
 const IDLE_MS = 60_000;
@@ -41,7 +47,9 @@ type Overlay =
   | 'idle'
   | 'gallery'
   | 'achievements'
-  | 'appearance';
+  | 'appearance'
+  | 'console'
+  | 'colophon';
 
 export default function App() {
   const { index, go, step } = useDeck();
@@ -50,6 +58,7 @@ export default function App() {
   const achievements = useAchievements();
   const look = useLook(achievements.retroUnlocked);
   const sound = useSound();
+  const seasonal = useSeasonalTouches();
   // Never persisted: auto play only ever starts from the visitor's click
   const [autoPlay, setAutoPlay] = useState(false);
   const stopAutoPlay = useCallback(() => setAutoPlay(false), []);
@@ -77,7 +86,21 @@ export default function App() {
     setOverlay('gallery');
   }, []);
 
-  useGlobalShortcuts({ onTogglePalette: togglePalette, onOpenShortcuts: openShortcuts });
+  const openConsole = useCallback(() => {
+    trackEvent('console');
+    setOverlay('console');
+  }, []);
+
+  const openColophon = useCallback(() => {
+    trackEvent('colophon');
+    setOverlay('colophon');
+  }, []);
+
+  useGlobalShortcuts({
+    onTogglePalette: togglePalette,
+    onOpenShortcuts: openShortcuts,
+    onOpenConsole: openConsole
+  });
   useKonamiCode(
     useCallback(() => {
       trackEvent('bug-hunter/konami');
@@ -142,10 +165,14 @@ export default function App() {
     step,
     toggleAutoPlay,
     toggleSound: sound.toggle,
+    seasonal: seasonal.enabled,
+    toggleSeasonal: seasonal.toggle,
     toggleMode,
     cycleTheme,
     openAppearance: () => setOverlay('appearance'),
-    achievementCount: achievements.unlocked.length,
+    openConsole,
+    openColophon,
+    achievementCount: achievements.done,
     openAchievements: () => setOverlay('achievements'),
     openShortcuts,
     openGame: () => {
@@ -174,6 +201,20 @@ export default function App() {
         onAutoPlayToggle={toggleAutoPlay}
         sound={sound.enabled}
         onSoundToggle={sound.toggle}
+        seasonal={seasonal.enabled}
+        onSeasonalToggle={season ? seasonal.toggle : undefined}
+        seasonalTip={
+          season &&
+          seasonal.enabled &&
+          !seasonal.tipSeen &&
+          overlay === null && (
+            <SeasonalTip
+              label={seasonLabels[season]}
+              onKeep={seasonal.dismissTip}
+              onTurnOff={seasonal.toggle}
+            />
+          )
+        }
         onOpenPalette={togglePalette}
         appearanceOpen={overlay === 'appearance'}
         onAppearanceToggle={() => setOverlay((o) => (o === 'appearance' ? null : 'appearance'))}
@@ -187,6 +228,8 @@ export default function App() {
               accent={look.accent}
               onAccent={look.chooseAccent}
               retroUnlocked={achievements.retroUnlocked}
+              seasonal={seasonal.enabled}
+              onSeasonal={seasonal.toggle}
               onClose={closeAppearance}
             />
           )
@@ -203,15 +246,39 @@ export default function App() {
           onAutoPlayEnd={stopAutoPlay}
           sound={sound.enabled}
           onOpenShortcuts={openShortcuts}
+          onOpenColophon={openColophon}
         />
       ) : (
-        <PageView index={index} go={go} />
+        <PageView index={index} go={go} onOpenColophon={openColophon} />
       )}
 
       <CommandPalette open={overlay === 'palette'} onClose={close('palette')} commands={commands} />
       <ShortcutsDialog open={overlay === 'shortcuts'} onClose={close('shortcuts')} mode={mode} />
       <AchievementsDialog open={overlay === 'achievements'} onClose={close('achievements')} />
       <AchievementToast />
+      {overlay === 'console' && (
+        <Suspense fallback={null}>
+          <Console
+            onClose={close('console')}
+            setTheme={setTheme}
+            chooseLook={look.chooseLook}
+            chooseAccent={look.chooseAccent}
+            retroUnlocked={achievements.retroUnlocked}
+            openGame={openGame}
+            playIdleScene={() => playIdleScene()}
+          />
+        </Suspense>
+      )}
+      {overlay === 'colophon' && (
+        <Suspense fallback={null}>
+          <Colophon onClose={close('colophon')} />
+        </Suspense>
+      )}
+      {seasonal.season && (
+        <Suspense fallback={null}>
+          <SeasonalLayer season={seasonal.season} />
+        </Suspense>
+      )}
       {overlay === 'game' && (
         <Suspense fallback={null}>
           <BugHunter open onClose={close('game')} sound={sound.enabled} />

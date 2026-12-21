@@ -1,7 +1,8 @@
-import { Bug as BugIcon, X } from 'lucide-react';
+import { Bug as BugGlyph, Ghost, X } from 'lucide-react';
 import { useEffect, useReducer, useRef } from 'react';
 import { EXTERMINATOR_SCORE } from '../data/achievements';
 import { unlock } from '../utils/achievements';
+import { useSeasonalTouches } from '../hooks/useSeasonalTouches';
 import { playTick } from '../utils/sound';
 import { Dialog } from './Dialog';
 
@@ -115,6 +116,8 @@ const randomCandidate = (): SpawnCandidate => ({
 });
 
 const Game = ({ onClose, sound }: Omit<BugHunterProps, 'open'>) => {
+  // Around Halloween the bugs come back as ghosts
+  const BugIcon = useSeasonalTouches().season === 'halloween' ? Ghost : BugGlyph;
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const { phase, bugs, score, lives, best } = state;
 

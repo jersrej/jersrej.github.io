@@ -685,3 +685,255 @@ body {
     color: var(--muted);
   }
 }
+
+/* Seasonal decoration (SeasonalLayer); none of it runs with reduced motion */
+@keyframes ghost-drift {
+  from {
+    translate: -4rem 0;
+  }
+  to {
+    translate: calc(100vw + 4rem) 0;
+  }
+}
+
+@keyframes ghost-bob {
+  50% {
+    translate: 0 -0.75rem;
+  }
+}
+
+@keyframes ghost-caught {
+  to {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+
+.ghost-drift {
+  opacity: 0.85;
+  animation: ghost-drift 14s linear both;
+}
+
+.ghost-leftward {
+  animation-direction: reverse;
+}
+
+.ghost-bob {
+  animation: ghost-bob 1.6s ease-in-out infinite;
+}
+
+.ghost-caught {
+  animation: ghost-caught 300ms ease-out forwards;
+}
+
+/* Valentine's hearts rise from the bottom of the page */
+@keyframes heart-rise {
+  from {
+    opacity: 0;
+    translate: 0 0;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    translate: var(--drift) -110vh;
+  }
+}
+
+.heart {
+  position: absolute;
+  top: 100%;
+  animation: heart-rise linear infinite;
+}
+
+/* The still parts of each season (sun, lights, candles, bunting) stay put with
+   reduced motion; only their movement is switched off */
+.light {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.bunting {
+  width: 0.75rem;
+  height: 1rem;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+}
+
+.hanging {
+  transform-origin: top center;
+}
+
+.hanging > svg {
+  filter: drop-shadow(0 0 6px rgb(255 211 77 / 0.7));
+}
+
+.candle {
+  filter: drop-shadow(0 0 5px rgb(255 190 80 / 0.8));
+}
+
+.sun {
+  filter: drop-shadow(0 0 14px rgb(255 211 77 / 0.6));
+}
+
+/* Sampaguita petals fall and turn slowly */
+@keyframes petal-fall {
+  from {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    translate: var(--drift) 110vh;
+    rotate: 200deg;
+  }
+}
+
+.flower {
+  position: absolute;
+  bottom: 100%;
+  animation: petal-fall linear infinite;
+  /* White petals need an edge to show on the light theme */
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.45));
+}
+
+@keyframes rain {
+  from {
+    translate: 0 -5vh;
+  }
+  to {
+    translate: -2vh 105vh;
+  }
+}
+
+.raindrop {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  background: rgb(110 140 170 / 0.4);
+  rotate: 8deg;
+  animation: rain linear infinite;
+}
+
+:root.dark .raindrop {
+  background: rgb(170 195 225 / 0.35);
+}
+
+@keyframes sway {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.8;
+  }
+  60% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes sun-pulse {
+  50% {
+    scale: 1.07;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bunting {
+    animation: sway 3s ease-in-out infinite alternate;
+  }
+
+  .hanging {
+    animation: sway 4.5s ease-in-out infinite alternate;
+  }
+
+  .light {
+    animation: twinkle 1.8s ease-in-out infinite;
+  }
+
+  .candle {
+    animation: flicker 2.2s ease-in-out infinite;
+  }
+
+  .sun {
+    animation: sun-pulse 5s ease-in-out infinite;
+  }
+}
+
+@keyframes spark {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    /* A little gravity at the end of the burst */
+    translate: var(--dx) calc(var(--dy) + 1.5rem);
+  }
+}
+
+.spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--spark);
+  box-shadow: 0 0 8px 1px var(--spark);
+  animation: spark 1.2s ease-out forwards;
+}
+
+/* The idle scene's finale (100% of the achievements): confetti over the spotlight */
+.idle-confetti {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+}
+
+@keyframes idle-confetti {
+  from {
+    translate: 0 -1.5rem;
+    opacity: 1;
+  }
+  to {
+    translate: 0 1.5rem;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .idle-confetti {
+    animation: idle-confetti 1.6s linear infinite;
+  }
+}
+
+/* The hero's "press ` for a shell" line belongs to the Terminal look */
+.terminal-hint {
+  display: none;
+}
+
+[data-look='terminal'] .terminal-hint {
+  display: block;
+}

@@ -85,6 +85,11 @@ export const HeroSection = () => {
               </a>
             </span>
           </div>
+
+          {/* Terminal look only (styles.css), and only where there's a keyboard */}
+          <p className="terminal-hint mt-6 font-mono text-xs text-muted pointer-coarse:hidden short:hidden">
+            Press <kbd className="kbd">`</kbd> for a shell.
+          </p>
         </div>
 
         <div className="roomy">

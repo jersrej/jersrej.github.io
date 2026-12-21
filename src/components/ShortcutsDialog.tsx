@@ -17,6 +17,7 @@ const shortcuts: { keys: string[]; action: string; deckOnly?: boolean }[] = [
   { keys: ['Home', 'End'], action: 'First / last slide', deckOnly: true },
   { keys: [isMac ? '⌘' : 'Ctrl', 'K'], action: 'Command palette' },
   { keys: ['?'], action: 'Keyboard shortcuts' },
+  { keys: ['`'], action: 'Terminal' },
   { keys: ['Esc'], action: 'Close a dialog' },
   { keys: ['↑↑↓↓←→←→', 'B', 'A'], action: 'Bug Hunter' }
 ];

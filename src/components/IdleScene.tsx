@@ -1,8 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ENDING, MIDDLE, OPENING, type Scene } from '../data/idleScenes';
-import { unlock } from '../utils/achievements';
-import { artUrl, bubbles, palette, poses, sleepZs, type Pose } from '../data/idleSprites';
+import { useEffect, useState } from 'react';
+import { ENDING, FINALE, MIDDLE, OPENING, type Scene } from '../data/idleScenes';
+import { isComplete, unlock } from '../utils/achievements';
+import { useSeasonalTouches } from '../hooks/useSeasonalTouches';
+import type { Season } from '../utils/season';
+import {
+  artUrl,
+  bubbles,
+  candle,
+  flag,
+  flower,
+  haloHalo,
+  heart,
+  lantern,
+  palaspas,
+  parol,
+  poses,
+  pumpkin,
+  sleepZs,
+  type Pose
+} from '../data/idleSprites';
 import { IdleArt } from './IdleArt';
+import { PixelSprite } from './PixelSprite';
 
 interface IdleSceneProps {
   onClose: () => void;
@@ -40,7 +58,7 @@ const WHOLE_DAY_SCENES = 6;
 const pickMiddle = (groups: Scene[][], count: number) => shuffle(groups).slice(0, count).flat();
 
 // A starting pose plays out its group and the rest of that day, then days run as usual
-const buildSequence = (start?: Pose): Scene[] => {
+const buildDay = (start?: Pose): Scene[] => {
   const group = [OPENING, ...MIDDLE, ENDING].find((g) => g.some((s) => s.pose === start));
   if (!group || group === OPENING)
     return [...OPENING, ...pickMiddle(MIDDLE, MIDDLE_PICKS), ...ENDING];
@@ -57,6 +75,20 @@ const buildSequence = (start?: Pose): Scene[] => {
   ];
 };
 
+// With every achievement unlocked, each day ends with a celebration
+const buildSequence = (start?: Pose) => {
+  const day = buildDay(start);
+  return isComplete() ? [...day, FINALE] : day;
+};
+
+// Confetti for the finale, scattered over the spotlight
+const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
+  left: Math.random() * 100,
+  top: Math.random() * 70,
+  delay: -Math.random() * 1.6,
+  color: ['#ffd34d', '#ff7eb0', '#6aa6ff', '#66d17a', '#ff7a33'][i % 5]
+}));
+
 // Thought bubbles while coding: each stays up this long, with a random pause between them
 const BUBBLE_MS = 2200;
 const randomBubble = () => Math.floor(Math.random() * bubbles.length);
@@ -66,38 +98,24 @@ const MOVE_TOLERANCE = 12;
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const preload = (pose: Pose) => {
-  new Image().src = artUrl(pose);
+// A seasonal prop on the floor beside the spotlight
+const props: Record<Season, string[] | null> = {
+  'holy-week': palaspas,
+  'chinese-new-year': lantern,
+  valentines: heart,
+  summer: haloHalo,
+  'flores-de-mayo': flower,
+  independence: flag,
+  rainy: null,
+  'ber-months': parol,
+  halloween: pumpkin,
+  undas: candle,
+  christmas: parol,
+  'new-year': null
 };
 
-/** Code-drawn overlay (bubbles, Z's): one <rect> per horizontal run of same-colored pixels */
-const Pixels = ({ rows, className }: { rows: string[]; className: string }) => {
-  const rects = useMemo(() => {
-    const out: { x: number; y: number; w: number; fill: string }[] = [];
-    rows.forEach((row, y) => {
-      let x = 0;
-      while (x < row.length) {
-        const ch = row[x];
-        let w = 1;
-        while (row[x + w] === ch) w++;
-        if (ch !== '.') out.push({ x, y, w, fill: palette[ch] });
-        x += w;
-      }
-    });
-    return out;
-  }, [rows]);
-
-  return (
-    <svg
-      viewBox={`0 0 ${rows[0].length} ${rows.length}`}
-      shapeRendering="crispEdges"
-      className={className}
-    >
-      {rects.map((r) => (
-        <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
-      ))}
-    </svg>
-  );
+const preload = (pose: Pose) => {
+  new Image().src = artUrl(pose);
 };
 
 /**
@@ -109,6 +127,8 @@ const Pixels = ({ rows, className }: { rows: string[]; className: string }) => {
  * mouse movement brings the page back.
  */
 export default function IdleScene({ onClose, startPose }: IdleSceneProps) {
+  const { season } = useSeasonalTouches();
+  const prop = season ? props[season] : null;
   const [scenes, setScenes] = useState(() => buildSequence(startPose ?? poseForTime()));
   const [sceneIndex, setSceneIndex] = useState(0);
   // Animation clock; each layer takes it modulo its own frame count
@@ -204,15 +224,34 @@ export default function IdleScene({ onClose, startPose }: IdleSceneProps) {
       <div className="absolute right-6 bottom-8 flex flex-col items-center md:right-14 md:bottom-12">
         {/* The spotlight and floor glow follow this box, whatever the pose's size */}
         <div className="idle-spot relative">
+          {prop && (
+            <PixelSprite
+              rows={prop}
+              className="absolute right-full bottom-0 mr-3 h-auto w-9 md:w-11"
+            />
+          )}
           <IdleArt pose={scene.pose} frame={tick % poses[scene.pose].frames} />
           {shownBubble !== null && (
-            <Pixels
+            <PixelSprite
               rows={bubbles[shownBubble][tick % bubbles[shownBubble].length]}
               className="absolute bottom-[102%] left-[30%] h-auto w-11 md:w-13"
             />
           )}
+          {scene.finale &&
+            CONFETTI.map((c, i) => (
+              <span
+                key={i}
+                className="idle-confetti"
+                style={{
+                  left: `${c.left}%`,
+                  top: `${c.top}%`,
+                  background: c.color,
+                  animationDelay: `${c.delay}s`
+                }}
+              />
+            ))}
           {scene.pose === 'sleeping' && (
-            <Pixels
+            <PixelSprite
               rows={sleepZs[reducedMotion ? sleepZs.length - 1 : tick % sleepZs.length]}
               className="absolute bottom-[66%] left-[45%] h-auto w-8 md:w-10"
             />

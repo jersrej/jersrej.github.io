@@ -21,6 +21,8 @@ interface AppearancePanelProps {
   accent: Accent;
   onAccent: (accent: Accent) => void;
   retroUnlocked: boolean;
+  seasonal: boolean;
+  onSeasonal: () => void;
   onClose: () => void;
 }
 
@@ -90,6 +92,8 @@ export const AppearancePanel = ({
   accent,
   onAccent,
   retroUnlocked,
+  seasonal,
+  onSeasonal,
   onClose
 }: AppearancePanelProps) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -192,6 +196,19 @@ export const AppearancePanel = ({
             </Segment>
           ))}
         </div>
+      </Group>
+
+      <Group legend="Seasonal touches">
+        <label className="mt-2.5 flex cursor-pointer items-center justify-between gap-3 text-xs text-muted">
+          <span>Holiday decorations on the Philippine calendar</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={seasonal}
+            onChange={onSeasonal}
+            className="size-4 shrink-0 cursor-pointer accent-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          />
+        </label>
       </Group>
     </div>
   );

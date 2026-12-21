@@ -7,6 +7,7 @@ import {
   GalleryHorizontal,
   GalleryVerticalEnd,
   Gamepad2,
+  Hammer,
   Hand,
   Keyboard,
   Mail,
@@ -14,6 +15,7 @@ import {
   Pause,
   Play,
   ScrollText,
+  SquareTerminal,
   Sparkles,
   SunMoon,
   Trophy,
@@ -26,7 +28,7 @@ import { GitHubIcon, LinkedInIcon } from './components/BrandIcons';
 import { links } from './data/links';
 import { splitTitle } from './data/projects';
 import { sideQuests } from './data/sideQuests';
-import { achievements } from './data/achievements';
+import { coreAchievements } from './data/achievements';
 import type { Theme } from './hooks/useTheme';
 import type { ViewMode } from './hooks/useViewMode';
 
@@ -48,9 +50,11 @@ interface CommandContext {
   achievementCount: number;
   autoPlay: boolean;
   sound: boolean;
+  seasonal: boolean;
   step: (delta: number) => void;
   toggleAutoPlay: () => void;
   toggleSound: () => void;
+  toggleSeasonal: () => void;
   toggleMode: () => void;
   cycleTheme: () => void;
   openAppearance: () => void;
@@ -58,6 +62,8 @@ interface CommandContext {
   openShortcuts: () => void;
   openGame: () => void;
   openGallery: () => void;
+  openConsole: () => void;
+  openColophon: () => void;
 }
 
 // Section links go through the URL hash, which both views already understand
@@ -160,6 +166,14 @@ export const buildCommands = (ctx: CommandContext): Command[] => {
       icon: ctx.autoPlay ? Pause : Play,
       run: ctx.toggleAutoPlay
     },
+    {
+      id: 'seasonal',
+      group: 'View',
+      label: ctx.seasonal ? 'Turn seasonal decorations off' : 'Turn seasonal decorations on',
+      keywords: 'holiday christmas halloween theme effects',
+      icon: Sparkles,
+      run: ctx.toggleSeasonal
+    },
     isDeck && {
       id: 'sound',
       group: 'View',
@@ -221,11 +235,28 @@ export const buildCommands = (ctx: CommandContext): Command[] => {
       run: ctx.openGame
     },
     {
+      id: 'console',
+      group: 'More',
+      label: 'Open terminal',
+      keywords: 'shell console command line cli bash hidden',
+      hint: '`',
+      icon: SquareTerminal,
+      run: ctx.openConsole
+    },
+    {
+      id: 'colophon',
+      group: 'More',
+      label: 'How I built this',
+      keywords: 'colophon stack tech about this site source',
+      icon: Hammer,
+      run: ctx.openColophon
+    },
+    {
       id: 'achievements',
       group: 'More',
       label: 'Achievements',
       keywords: 'trophies badges unlock secrets',
-      hint: `${ctx.achievementCount}/${achievements.length}`,
+      hint: `${ctx.achievementCount}/${coreAchievements.length}`,
       icon: Trophy,
       run: ctx.openAchievements
     },

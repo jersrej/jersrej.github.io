@@ -7,6 +7,7 @@ import {
   Pause,
   Play,
   ScrollText,
+  Sparkles,
   Volume2,
   VolumeX
 } from 'lucide-react';
@@ -30,6 +31,11 @@ interface HeaderProps {
   onAutoPlayToggle: () => void;
   sound: boolean;
   onSoundToggle: () => void;
+  /** Only passed while a season is on, so the switch shows when it has something to turn off */
+  seasonal?: boolean;
+  onSeasonalToggle?: () => void;
+  /** The one-time tip pointing at the seasonal switch */
+  seasonalTip?: ReactNode;
   onOpenPalette: () => void;
   appearanceOpen: boolean;
   onAppearanceToggle: () => void;
@@ -47,6 +53,9 @@ export const Header = ({
   onAutoPlayToggle,
   sound,
   onSoundToggle,
+  seasonal,
+  onSeasonalToggle,
+  seasonalTip,
   onOpenPalette,
   appearanceOpen,
   onAppearanceToggle,
@@ -108,6 +117,18 @@ export const Header = ({
             </>
           )}
 
+          {onSeasonalToggle && (
+            <span className="relative">
+              <IconButton
+                label="Seasonal decorations"
+                pressed={seasonal}
+                onClick={onSeasonalToggle}
+              >
+                <Sparkles className="size-4" />
+              </IconButton>
+              {seasonalTip}
+            </span>
+          )}
           <IconButton
             label={isDeck ? 'Switch to long page' : 'Switch to deck'}
             onClick={onModeToggle}

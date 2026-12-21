@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { unlock } from '../utils/achievements';
 import { crossfade } from '../utils/crossfade';
+import { playPowerOn } from '../utils/sound';
 
 /**
  * The site's style, on top of light/dark: Classic (the default), Terminal, and
@@ -69,6 +70,7 @@ export function useLook(retroUnlocked: boolean) {
 
   const chooseLook = (next: Look) => {
     if (next === 'retro' && !retroUnlocked) return;
+    if (next === 'retro' && next !== shownLook) playPowerOn();
     change('look', next, () => setLook(next));
   };
 

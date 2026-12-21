@@ -44,7 +44,15 @@ export const palette: Record<string, string> = {
   w: '#eef0f3', // bubble, Z's
   v: '#9aa3ab', // steam
   r: '#e5484d', // stress mark, bug
-  Y: '#ffd34d' // lightbulb
+  Y: '#ffd34d', // lightbulb, lantern glow, tree star
+  o: '#f08a24', // pumpkin
+  g: '#3f8f3a', // stem, tree
+  K: '#c9a0ff', // ghost cheeks
+  p: '#ff6b9a', // heart, halo-halo
+  u: '#9b6bd6', // ube
+  B: '#0038a8', // flag blue
+  R: '#ce1126', // flag red
+  C: '#f4ead2' // candle wax, shaved ice
 };
 
 // Z's that float up and pile on over the sleeping pose, one more each frame
@@ -178,3 +186,134 @@ export const bubbles: string[][][] = [
     ]
   ]
 ];
+
+// Seasonal props (see utils/season): a ghost that drifts across the page, and
+// something for each season beside the idle scene's spotlight or on the page
+export const ghost: string[] = [
+  '....wwww....',
+  '..wwwwwwww..',
+  '.wwwwwwwwww.',
+  '.wwhhwwhhww.',
+  'wwwhhwwhhwww',
+  'wKwwwwwwwwKw',
+  'wwwwwhhwwwww',
+  'wwwwwhhwwwww',
+  'wwwwwwwwwwww',
+  'wwwwwwwwwwww',
+  'wwwwwwwwwwww',
+  'ww..wwww..ww',
+  'w....ww....w'
+];
+
+export const pumpkin: string[] = [
+  '.....gg....',
+  '....gg.....',
+  '..ooo.ooo..',
+  '.ooooooooo.',
+  'ooYYoooYYoo',
+  'oooooYooooo',
+  'ooYoYoYoYoo',
+  'oooYoYoYooo',
+  '.ooooooooo.',
+  '..ooooooo..'
+];
+
+export const heart: string[] = ['.pp.pp.', 'ppppppp', 'ppppppp', '.ppppp.', '..ppp..', '...p...'];
+
+export const sun: string[] = [
+  '....Y....',
+  '.Y..Y..Y.',
+  '..YYYYY..',
+  '..YYYYY..',
+  'YYYYYYYYY',
+  '..YYYYY..',
+  '..YYYYY..',
+  '.Y..Y..Y.',
+  '....Y....'
+];
+
+export const flag: string[] = [
+  'hwBBBBBBBBB',
+  'hwwYBBBBBBB',
+  'hwYYYBBBBBB',
+  'hwYYYRRRRRR',
+  'hwwYRRRRRRR',
+  'hwRRRRRRRRR',
+  'h..........',
+  'h..........',
+  'h..........',
+  'h..........'
+];
+
+export const candle: string[] = [
+  '..o..',
+  '.oYo.',
+  '.oYo.',
+  '..h..',
+  '.CCC.',
+  '.CCC.',
+  '.CCC.',
+  '.CCC.',
+  '.CCC.',
+  'CCCCC'
+];
+
+// A parol, the star lantern
+export const parol: string[] = [
+  '.....Y.....',
+  '....YYY....',
+  '....YYY....',
+  'YYYYYrYYYYY',
+  '.YYYYrYYYY.',
+  '..YYYrYYY..',
+  '...YYrYY...',
+  '..YYrrrYY..',
+  '..YY.r.YY..',
+  '.YY..r..YY.',
+  'YY...r...YY',
+  '.....o.....',
+  '....o.o....',
+  '....o.o....'
+];
+
+// Halo-halo, the summer dessert
+export const haloHalo: string[] = [
+  '....r....',
+  '..uuuuu..',
+  '.CCCuCCp.',
+  'CCpCCuCCY',
+  '.CpCuCYC.',
+  '..CCCCC..',
+  '...kkk...',
+  '...kkk...',
+  '..kkkkk..'
+];
+
+// A palm frond (palaspas), blessed on Palm Sunday
+export const palaspas: string[] = [
+  '.....gg',
+  '....ggg',
+  '...ggg.',
+  '..ggg..',
+  '.ggg...',
+  'ggg....',
+  'D......',
+  'D......'
+];
+
+// A red lantern for Chinese New Year
+export const lantern: string[] = [
+  '..YYY..',
+  '.RRRRR.',
+  'RRRRRRR',
+  'RRRYRRR',
+  'RRRYRRR',
+  'RRRRRRR',
+  '.RRRRR.',
+  '..YYY..',
+  '...Y...',
+  '..Y.Y..'
+];
+
+// A sampaguita, the national flower
+export const flower: string[] = ['..w..', '.www.', 'wwYww', '.www.', '..w..'];

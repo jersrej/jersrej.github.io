@@ -10,6 +10,8 @@ export type Scene = {
   frameMs: number;
   bubble?: number;
   holdMs?: number;
+  /** Confetti over the pose: the reward for 100% of the achievements */
+  finale?: boolean;
 };
 
 const QUESTION_BUBBLE = 2;
@@ -47,6 +49,15 @@ export const ENDING: Scene[] = [
   { pose: 'sleeping', caption: 'Sleeping…', frameMs: 900, holdMs: 15000 },
   { pose: 'waking', caption: 'Waking up…', frameMs: 900 }
 ];
+
+// After waking up, once every achievement is unlocked: a celebration
+export const FINALE: Scene = {
+  pose: 'shipped',
+  caption: '100%!',
+  frameMs: 300,
+  holdMs: 9000,
+  finale: true
+};
 
 /** Every pose once, in the order of a day; the gallery lists them like this */
 export const allScenes: Scene[] = [...OPENING, ...MIDDLE.flat(), ...ENDING];

@@ -26,6 +26,7 @@ interface DeckViewProps {
   onAutoPlayEnd: () => void;
   sound: boolean;
   onOpenShortcuts: () => void;
+  onOpenColophon: () => void;
 }
 
 const sectionIds = sections.map((s) => s.id);
@@ -41,7 +42,8 @@ export const DeckView = ({
   autoPlay,
   onAutoPlayEnd,
   sound,
-  onOpenShortcuts
+  onOpenShortcuts,
+  onOpenColophon
 }: DeckViewProps) => {
   useDeckInput({ step, go, lastIndex });
 
@@ -101,7 +103,7 @@ export const DeckView = ({
           />
         </Slide>
         <Slide offset={offsetOf('contact')} label="Contact">
-          <ContactSection />
+          <ContactSection onOpenColophon={onOpenColophon} />
         </Slide>
       </main>
 

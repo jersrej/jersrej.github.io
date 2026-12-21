@@ -1,19 +1,11 @@
 import { useEffect, useState } from 'react';
-import { playTick, unlockAudio, unlockOnFirstGesture } from '../utils/sound';
-
-const readSaved = () => {
-  try {
-    return localStorage.getItem('sound') === 'on';
-  } catch {
-    return false;
-  }
-};
+import { playTick, soundOn, unlockAudio, unlockOnFirstGesture } from '../utils/sound';
 
 /**
  * Navigation sound preference. Off unless the visitor turns it on.
  */
 export function useSound() {
-  const [enabled, setEnabled] = useState(readSaved);
+  const [enabled, setEnabled] = useState(soundOn);
 
   // A saved "on" needs a fresh gesture on this visit before audio can play
   useEffect(() => {

@@ -1,7 +1,8 @@
 import { Trophy } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RETRO_UNLOCKS, type Achievement } from '../data/achievements';
-import { getUnlocked, onUnlock } from '../utils/achievements';
+import { getUnlocked, isComplete, onUnlock } from '../utils/achievements';
+import { playJingle } from '../utils/sound';
 
 const SHOW_MS = 4500;
 
@@ -20,6 +21,7 @@ export const AchievementToast = () => {
     const el = ref.current;
     if (!current || !el) return;
     el.showPopover();
+    playJingle();
     const timer = setTimeout(() => setQueue((q) => q.slice(1)), SHOW_MS);
     return () => {
       clearTimeout(timer);
@@ -51,6 +53,12 @@ export const AchievementToast = () => {
                 ? 'Retro look unlocked. Change the look from the command menu.'
                 : current.description}
             </p>
+            {/* The last core one: the queue's final toast carries the news */}
+            {!current.season && queue.length === 1 && isComplete() && (
+              <p className="mt-2 text-sm font-medium text-accent">
+                That's 100%! Something new waits at the end of the idle scene's day.
+              </p>
+            )}
           </div>
         </div>
       )}
