@@ -49,7 +49,7 @@ const HELP = `Commands:
   ls [projects|side-quests]
   cat <file>           about.txt, contact.txt
   cd <section>         about, work, side-quests, contact, ~
-  open <thing>         a project id, cv, github, linkedin
+  open <thing>         a project id, cv, cv-full, github, linkedin
   theme <name>         light, dark, system
   look <name>          classic, terminal, retro
   accent <color>       ${Object.keys(accents).join(', ')}
@@ -130,13 +130,14 @@ export default function Console(actions: ConsoleActions) {
         if (arg === 'projects' || arg === 'projects/' || arg === 'work')
           return listing(workProjects);
         if (arg.startsWith('side-quests') || arg === 'quests') return listing(sideQuests);
-        return 'about.txt    contact.txt    cv.pdf    projects/    side-quests/';
+        return 'about.txt    contact.txt    cv.pdf    cv-full.pdf    projects/    side-quests/';
       case 'cat':
         if (arg === 'about.txt' || arg === 'about')
           return `Senior Frontend Engineer and Tech Lead specializing in React, Next.js and\nTypeScript. E-commerce, healthcare, SaaS, real estate, events and telecom.`;
         if (arg === 'contact.txt' || arg === 'contact')
           return `${links.email}\n${links.emailAlt}\n${links.github}\n${links.linkedin}`;
-        if (arg === 'cv.pdf') return 'cat: cv.pdf: binary file. Try `open cv`.';
+        if (arg === 'cv.pdf' || arg === 'cv-full.pdf')
+          return `cat: ${arg}: binary file. Try \`open ${arg.slice(0, -4)}\`.`;
         return arg ? `cat: ${arg}: No such file` : 'cat: which file? Try `ls`.';
       case 'cd': {
         const project = allProjects.find(
@@ -148,7 +149,12 @@ export default function Console(actions: ConsoleActions) {
         return null;
       }
       case 'open': {
-        const link = { cv: links.cv, github: links.github, linkedin: links.linkedin }[arg];
+        const link = {
+          cv: links.cvAts,
+          'cv-full': links.cvFull,
+          github: links.github,
+          linkedin: links.linkedin
+        }[arg];
         if (link) {
           openUrl(link);
           return `Opening ${arg}…`;

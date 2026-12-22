@@ -27,6 +27,7 @@ interface DeckViewProps {
   sound: boolean;
   onOpenShortcuts: () => void;
   onOpenColophon: () => void;
+  onOpenCv: () => void;
 }
 
 const sectionIds = sections.map((s) => s.id);
@@ -43,7 +44,8 @@ export const DeckView = ({
   onAutoPlayEnd,
   sound,
   onOpenShortcuts,
-  onOpenColophon
+  onOpenColophon,
+  onOpenCv
 }: DeckViewProps) => {
   useDeckInput({ step, go, lastIndex });
 
@@ -79,7 +81,7 @@ export const DeckView = ({
     <>
       <main id="main-content" className="relative overflow-hidden">
         <Slide offset={offsetOf('intro')} label="Introduction">
-          <HeroSection />
+          <HeroSection onOpenCv={onOpenCv} />
         </Slide>
         <Slide offset={offsetOf('about')} label="About">
           <AboutSection />
@@ -103,7 +105,7 @@ export const DeckView = ({
           />
         </Slide>
         <Slide offset={offsetOf('contact')} label="Contact">
-          <ContactSection onOpenColophon={onOpenColophon} />
+          <ContactSection onOpenColophon={onOpenColophon} onOpenCv={onOpenCv} />
         </Slide>
       </main>
 

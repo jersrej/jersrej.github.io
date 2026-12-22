@@ -12,7 +12,11 @@ import {
 import { greetingName } from '../../utils/greeting';
 import { GitHubIcon, LinkedInIcon } from '../BrandIcons';
 
-export const HeroSection = () => {
+interface HeroSectionProps {
+  onOpenCv: () => void;
+}
+
+export const HeroSection = ({ onOpenCv }: HeroSectionProps) => {
   return (
     <div className="slide">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-end lg:gap-16">
@@ -52,16 +56,10 @@ export const HeroSection = () => {
               View work
               <ArrowRight className="size-4" aria-hidden="true" />
             </a>
-            <a
-              href={links.cv}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn"
-              aria-label="Download CV (PDF)"
-            >
+            <button type="button" onClick={onOpenCv} aria-haspopup="dialog" className="btn">
               <Download className="size-4" aria-hidden="true" />
               Download CV
-            </a>
+            </button>
             <span className="flex gap-5 text-sm sm:ml-3">
               <a
                 href={links.github}

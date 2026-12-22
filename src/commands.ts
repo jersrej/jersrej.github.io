@@ -186,10 +186,18 @@ export const buildCommands = (ctx: CommandContext): Command[] => {
     {
       id: 'cv',
       group: 'Links',
-      label: 'Open CV',
+      label: 'Open CV (ATS, 1 page)',
       keywords: 'resume pdf download',
       icon: FileText,
-      run: openLink(links.cv)
+      run: openLink(links.cvAts)
+    },
+    {
+      id: 'cv-full',
+      group: 'Links',
+      label: 'Open CV (full, 3 pages)',
+      keywords: 'resume pdf download',
+      icon: FileText,
+      run: openLink(links.cvFull)
     },
     {
       id: 'github',

@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { SectionId } from '../data/deck';
-import { links } from '../data/links';
 import type { Theme } from '../hooks/useTheme';
 import type { ViewMode } from '../hooks/useViewMode';
 import { IconButton } from './IconButton';
@@ -37,6 +36,7 @@ interface HeaderProps {
   /** The one-time tip pointing at the seasonal switch */
   seasonalTip?: ReactNode;
   onOpenPalette: () => void;
+  onOpenCv: () => void;
   appearanceOpen: boolean;
   onAppearanceToggle: () => void;
   /** The Appearance panel, shown under the header's buttons while open */
@@ -57,6 +57,7 @@ export const Header = ({
   onSeasonalToggle,
   seasonalTip,
   onOpenPalette,
+  onOpenCv,
   appearanceOpen,
   onAppearanceToggle,
   appearancePanel
@@ -89,16 +90,16 @@ export const Header = ({
         />
 
         <div className="relative flex items-center gap-1 lg:gap-2">
-          <a
-            href={links.cv}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={onOpenCv}
+            aria-haspopup="dialog"
             className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-muted transition-colors hover:text-ink"
-            aria-label="Download Jerson Conmigo's CV (PDF)"
+            aria-label="CV: choose a version to open"
           >
             <Download className="size-4" aria-hidden="true" />
             CV
-          </a>
+          </button>
 
           {/* Phones keep the essentials here; everything else is in the command menu */}
           {isDeck && (

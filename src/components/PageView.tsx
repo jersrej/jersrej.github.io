@@ -10,6 +10,7 @@ interface PageViewProps {
   index: number;
   go: (index: number) => void;
   onOpenColophon: () => void;
+  onOpenCv: () => void;
 }
 
 const stepElement = (index: number) => document.getElementById(steps[index].hash);
@@ -19,7 +20,7 @@ const stepElement = (index: number) => document.getElementById(steps[index].hash
  * Each deck step is an anchor here (its hash is the element id), so slide
  * links work in both views and switching views keeps the visitor's place.
  */
-export const PageView = ({ index, go, onOpenColophon }: PageViewProps) => {
+export const PageView = ({ index, go, onOpenColophon, onOpenCv }: PageViewProps) => {
   // Arriving from the deck or from a deep link: start at that step
   const initialIndex = useRef(index);
   useLayoutEffect(() => {
@@ -77,7 +78,7 @@ export const PageView = ({ index, go, onOpenColophon }: PageViewProps) => {
         aria-label="Introduction"
         className={`grid min-h-[calc(100svh-6rem)] items-center md:min-h-[calc(100svh-3.5rem)] ${anchor}`}
       >
-        <HeroSection />
+        <HeroSection onOpenCv={onOpenCv} />
       </section>
       <section id="about" aria-label="About" className={anchor}>
         <AboutSection />
@@ -108,7 +109,7 @@ export const PageView = ({ index, go, onOpenColophon }: PageViewProps) => {
         aria-label="Contact"
         className={`grid min-h-[70svh] items-center ${anchor}`}
       >
-        <ContactSection onOpenColophon={onOpenColophon} />
+        <ContactSection onOpenColophon={onOpenColophon} onOpenCv={onOpenCv} />
       </section>
     </main>
   );

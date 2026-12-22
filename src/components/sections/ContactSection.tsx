@@ -5,9 +5,10 @@ import { CopyButton } from '../CopyButton';
 
 interface ContactSectionProps {
   onOpenColophon: () => void;
+  onOpenCv: () => void;
 }
 
-export const ContactSection = ({ onOpenColophon }: ContactSectionProps) => {
+export const ContactSection = ({ onOpenColophon, onOpenCv }: ContactSectionProps) => {
   return (
     <div className="slide">
       <h2 className="eyebrow">Get in touch</h2>
@@ -36,10 +37,10 @@ export const ContactSection = ({ onOpenColophon }: ContactSectionProps) => {
       </p>
 
       <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-4 short:mt-4">
-        <a href={links.cv} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+        <button type="button" onClick={onOpenCv} aria-haspopup="dialog" className="btn btn-primary">
           <Download className="size-4" aria-hidden="true" />
           Download CV
-        </a>
+        </button>
         <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="btn">
           <LinkedInIcon />
           LinkedIn

@@ -4,6 +4,7 @@ import { AchievementsDialog } from './components/AchievementsDialog';
 import { AppearancePanel } from './components/AppearancePanel';
 import { AchievementToast } from './components/AchievementToast';
 import { CommandPalette } from './components/CommandPalette';
+import { CvDialog } from './components/CvDialog';
 import { DeckView } from './components/DeckView';
 import { Header } from './components/Header';
 import { PageView } from './components/PageView';
@@ -49,7 +50,8 @@ type Overlay =
   | 'achievements'
   | 'appearance'
   | 'console'
-  | 'colophon';
+  | 'colophon'
+  | 'cv';
 
 export default function App() {
   const { index, go, step } = useDeck();
@@ -95,6 +97,8 @@ export default function App() {
     trackEvent('colophon');
     setOverlay('colophon');
   }, []);
+
+  const openCv = useCallback(() => setOverlay('cv'), []);
 
   useGlobalShortcuts({
     onTogglePalette: togglePalette,
@@ -216,6 +220,7 @@ export default function App() {
           )
         }
         onOpenPalette={togglePalette}
+        onOpenCv={openCv}
         appearanceOpen={overlay === 'appearance'}
         onAppearanceToggle={() => setOverlay((o) => (o === 'appearance' ? null : 'appearance'))}
         appearancePanel={
@@ -247,14 +252,16 @@ export default function App() {
           sound={sound.enabled}
           onOpenShortcuts={openShortcuts}
           onOpenColophon={openColophon}
+          onOpenCv={openCv}
         />
       ) : (
-        <PageView index={index} go={go} onOpenColophon={openColophon} />
+        <PageView index={index} go={go} onOpenColophon={openColophon} onOpenCv={openCv} />
       )}
 
       <CommandPalette open={overlay === 'palette'} onClose={close('palette')} commands={commands} />
       <ShortcutsDialog open={overlay === 'shortcuts'} onClose={close('shortcuts')} mode={mode} />
       <AchievementsDialog open={overlay === 'achievements'} onClose={close('achievements')} />
+      <CvDialog open={overlay === 'cv'} onClose={close('cv')} />
       <AchievementToast />
       {overlay === 'console' && (
         <Suspense fallback={null}>
